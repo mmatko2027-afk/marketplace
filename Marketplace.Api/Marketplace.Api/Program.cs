@@ -166,6 +166,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ClientCors", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        }
+    });
+});
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -230,6 +247,30 @@ using (var scope = app.Services.CreateScope())
         };
 
         var passwordHasher = new PasswordHasher<User>();
+
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseHsts();
+        }
+
+        app.UseHttpsRedirection();
+
+        app.Use(async (context, next) =>
+        {
+            context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            context.Response.Headers["X-Frame-Options"] = "DENY";
+            context.Response.Headers["Referrer-Policy"] = "no-referrer";
+
+            if (!context.Request.Path.StartsWithSegments("/swagger"))
+            {
+                context.Response.Headers["Content-Security-Policy"] =
+                    "default-src 'none'; frame-ancestors 'none'";
+            }
+
+            await next();
+        });
+
+        app.UseCors("ClientCors");
 
         admin.PasswordHash = passwordHasher.HashPassword(
             admin,
