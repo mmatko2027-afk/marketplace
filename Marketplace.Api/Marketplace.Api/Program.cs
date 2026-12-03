@@ -248,30 +248,6 @@ using (var scope = app.Services.CreateScope())
 
         var passwordHasher = new PasswordHasher<User>();
 
-        if (!app.Environment.IsDevelopment())
-        {
-            app.UseHsts();
-        }
-
-        app.UseHttpsRedirection();
-
-        app.Use(async (context, next) =>
-        {
-            context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-            context.Response.Headers["X-Frame-Options"] = "DENY";
-            context.Response.Headers["Referrer-Policy"] = "no-referrer";
-
-            if (!context.Request.Path.StartsWithSegments("/swagger"))
-            {
-                context.Response.Headers["Content-Security-Policy"] =
-                    "default-src 'none'; frame-ancestors 'none'";
-            }
-
-            await next();
-        });
-
-        app.UseCors("ClientCors");
-
         admin.PasswordHash = passwordHasher.HashPassword(
             admin,
             adminPassword);
@@ -285,6 +261,30 @@ using (var scope = app.Services.CreateScope())
             "Вказаний email уже належить користувачу без ролі Admin.");
     }
 }
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+
+    if (!context.Request.Path.StartsWithSegments("/swagger"))
+    {
+        context.Response.Headers["Content-Security-Policy"] =
+            "default-src 'none'; frame-ancestors 'none'";
+    }
+
+    await next();
+});
+
+app.UseCors("ClientCors");
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
