@@ -15,4 +15,5 @@ public interface IUsersRepository
     Task<bool> UpdateAsync(int id, string name, string email, string role);
 
     Task<bool> DeleteAsync(int id);
+    Task<User?> GetByGoogleIdAsync(string googleId);
 }

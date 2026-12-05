@@ -32,7 +32,9 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 ["Jwt:Audience"] = "ClickBack.Tests.Client",
                 ["Ai:ApiKey"] = "",
                 ["Ai:BaseUrl"] = "",
-                ["Ai:Model"] = ""
+                ["Ai:Model"] = "",
+                ["Authentication:Google:ClientId"] = "test-google-client-id",
+                ["Authentication:Google:ClientSecret"] = "test-google-client-secret"
             });
         });
 

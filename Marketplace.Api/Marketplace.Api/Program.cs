@@ -1,36 +1,33 @@
-using System.Linq;
-using System.Text;
-using System.Reflection;
-
-using Marketplace.Application.Files;
-using Marketplace.Application.Background;
-using Marketplace.Application.Integrations;
+using Marketplace.Api.Extensions;
+using Marketplace.Api.Services;
 using Marketplace.Application.AI;
+using Marketplace.Application.Background;
 using Marketplace.Application.Delivery;
+using Marketplace.Application.Files;
+using Marketplace.Application.Integrations;
 using Marketplace.Application.Repositories;
 using Marketplace.Application.Services;
-
-using Marketplace.Infrastructure.Data;
-using Marketplace.Infrastructure.Repositories;
-using Marketplace.Infrastructure.Files;
-using Marketplace.Infrastructure.Background;
-using Marketplace.Infrastructure.Integrations;
-using Marketplace.Infrastructure.AI;
-using Marketplace.Infrastructure.Delivery;
-
 using Marketplace.Domain.Entities;
-using Marketplace.Api.Services;
-
-using Microsoft.EntityFrameworkCore;
+using Marketplace.Infrastructure.AI;
+using Marketplace.Infrastructure.Background;
+using Marketplace.Infrastructure.Data;
+using Marketplace.Infrastructure.Delivery;
+using Marketplace.Infrastructure.Files;
+using Marketplace.Infrastructure.Integrations;
+using Marketplace.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Linq;
+using System.Reflection;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
+builder.AddStage7Security();
 builder.Services.Configure<AiOptions>(
     builder.Configuration.GetSection("Ai"));
 

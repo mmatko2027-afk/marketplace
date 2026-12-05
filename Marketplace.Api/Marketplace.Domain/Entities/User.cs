@@ -28,4 +28,5 @@ public class User
     public List<Review> Reviews { get; set; } = new();
 
     public List<RefreshToken> RefreshTokens { get; set; } = new();
+    public string? GoogleId { get; set; }
 }

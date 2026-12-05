@@ -77,4 +77,9 @@ public class UsersRepository : IUsersRepository
         await _context.SaveChangesAsync();
         return true;
     }
+    public async Task<User?> GetByGoogleIdAsync(string googleId)
+    {
+        return await _context.Users
+            .FirstOrDefaultAsync(u => u.GoogleId == googleId);
+    }
 }

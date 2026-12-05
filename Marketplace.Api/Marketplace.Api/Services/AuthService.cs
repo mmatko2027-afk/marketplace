@@ -11,8 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Marketplace.Api.Services;
-
-public class AuthService
+public partial class AuthService
 {
     private readonly IUsersRepository _repository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
