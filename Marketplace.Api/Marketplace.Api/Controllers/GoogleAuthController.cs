@@ -10,14 +10,24 @@ namespace Marketplace.Api.Controllers;
 [ApiController]
 [Route("auth/google")]
 [AllowAnonymous]
-public sealed class GoogleAuthController(AuthService authService) : ControllerBase
+public sealed class GoogleAuthController(
+    AuthService authService,
+    IAuthenticationSchemeProvider schemeProvider) : ControllerBase
 {
     public const string ExternalCookieScheme = "ExternalCookie";
 
     /// <summary>Перенаправляє браузер на сторінку входу Google (Authorization Code Flow + PKCE).</summary>
     [HttpGet("login")]
-    public IActionResult Login()
+    public async Task<IActionResult> Login()
     {
+        if (await schemeProvider.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "Вхід через Google не налаштовано",
+                detail: "Зовнішня автентифікація тимчасово недоступна.");
+        }
+
         var properties = new AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(Complete))

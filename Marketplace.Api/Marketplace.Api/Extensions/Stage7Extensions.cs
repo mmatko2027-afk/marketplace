@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
-
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 namespace Marketplace.Api.Extensions;
 
 public static class Stage7Extensions
@@ -81,13 +83,34 @@ public static class Stage7Extensions
                     options.Scope.Add("email");
 
                     options.ClaimActions.MapJsonKey("email_verified", "email_verified");
-
+                    options.CorrelationCookie.HttpOnly = true;
+                    options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
                     options.Events.OnRemoteFailure = context =>
                     {
                         context.Response.Redirect("/auth/google/error");
                         context.HandleResponse();
                         return Task.CompletedTask;
                     };
+                });
+        }
+        // 5. Підтримка ротації Jwt:SecretKey без зупинки активних сесій (через Jwt:PreviousSecretKey)
+        var currentJwtKey = builder.Configuration["Jwt:SecretKey"];
+        var previousJwtKey = builder.Configuration["Jwt:PreviousSecretKey"];
+
+        if (!string.IsNullOrWhiteSpace(currentJwtKey) &&
+            !string.IsNullOrWhiteSpace(previousJwtKey))
+        {
+            builder.Services.PostConfigure<JwtBearerOptions>(
+                JwtBearerDefaults.AuthenticationScheme,
+                options =>
+                {
+                    options.TokenValidationParameters.IssuerSigningKey = null;
+                    options.TokenValidationParameters.IssuerSigningKeys =
+                    [
+                        new SymmetricSecurityKey(Encoding.UTF8.GetBytes(currentJwtKey)),
+                        new SymmetricSecurityKey(Encoding.UTF8.GetBytes(previousJwtKey))
+                    ];
                 });
         }
 

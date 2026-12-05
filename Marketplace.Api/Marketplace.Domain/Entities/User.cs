@@ -12,6 +12,7 @@ public class User
     public string PasswordHash { get; set; } = "";
 
     public string Role { get; set; } = "Buyer";
+    public string? GoogleId { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -28,5 +29,6 @@ public class User
     public List<Review> Reviews { get; set; } = new();
 
     public List<RefreshToken> RefreshTokens { get; set; } = new();
-    public string? GoogleId { get; set; }
+    
+
 }

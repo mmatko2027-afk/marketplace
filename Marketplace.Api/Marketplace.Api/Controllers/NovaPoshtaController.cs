@@ -157,9 +157,12 @@ public sealed class NovaPoshtaController(
                 BackgroundJobStatus.Cancelled);
             throw;
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            statusStore.SetError(jobId, exception.Message, BackgroundJobStatus.Failed);
+            statusStore.SetError(
+                jobId,
+                "Сервіс доставки тимчасово недоступний. Спробуйте пізніше.",
+                BackgroundJobStatus.Failed);
             throw;
         }
     }

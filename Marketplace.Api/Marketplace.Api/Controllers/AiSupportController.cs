@@ -65,9 +65,12 @@ public sealed class AiSupportController(
                 BackgroundJobStatus.Cancelled);
             throw;
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            statusStore.SetError(jobId, exception.Message, BackgroundJobStatus.Failed);
+            statusStore.SetError(
+                jobId,
+                "Сервіс AI-підтримки тимчасово недоступний. Спробуйте пізніше.",
+                BackgroundJobStatus.Failed);
             throw;
         }
     }
