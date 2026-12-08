@@ -3,6 +3,7 @@ using Marketplace.Api.Services;
 using Marketplace.Application.DTOs.Auth;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 namespace Marketplace.Api.Controllers;
 
 [ApiController]
@@ -76,5 +77,18 @@ public class AuthController : ControllerBase
                 detail: "Токен не знайдено або він уже відкликаний.");
 
         return NoContent();
+    }
+    /// <summary>Повертає базовий профіль поточного автентифікованого користувача.</summary>
+    [HttpGet("me")]
+    [Authorize]
+    public IActionResult Me()
+    {
+        return Ok(new
+        {
+            Id = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            Name = User.FindFirstValue(ClaimTypes.Name),
+            Email = User.FindFirstValue(ClaimTypes.Email),
+            Role = User.FindFirstValue(ClaimTypes.Role)
+        });
     }
 }

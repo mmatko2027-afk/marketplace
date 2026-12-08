@@ -54,14 +54,15 @@ public sealed class OpenAiCompatibleSupportService(
             using var response = await httpClient.SendAsync(message, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                logger.LogWarning("AI service returned HTTP {StatusCode}: {Body}",
-                    (int)response.StatusCode, errorBody);
-                throw new HttpRequestException($"AI service returned {(int)response.StatusCode}: {errorBody}");
+                logger.LogWarning(
+                    "AI service request failed with HTTP {StatusCode}.",
+                    (int)response.StatusCode);
+                throw new InvalidOperationException("AI service returned an error response.");
             }
 
             using var document = await JsonDocument.ParseAsync(
-                await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
             var answer = document.RootElement
                 .GetProperty("candidates")[0]
                 .GetProperty("content")
@@ -74,9 +75,21 @@ public sealed class OpenAiCompatibleSupportService(
 
             return new AiSupportResponse(answer);
         }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        catch (HttpRequestException)
         {
-            throw new TimeoutException("Час очікування відповіді AI вичерпано.", exception);
+            logger.LogWarning(
+                "AI support request failed because the remote service was unavailable.");
+            throw new InvalidOperationException("Сервіс AI-підтримки тимчасово недоступний.");
+        }
+        catch (JsonException)
+        {
+            logger.LogWarning("AI service returned an invalid JSON response.");
+            throw new InvalidOperationException("Сервіс AI-підтримки повернув некоректну відповідь.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning("AI support request timed out.");
+            throw new TimeoutException("Час очікування відповіді AI вичерпано.");
         }
     }
 }

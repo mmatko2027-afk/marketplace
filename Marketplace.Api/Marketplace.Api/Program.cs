@@ -47,6 +47,20 @@ builder.Services.AddHttpClient<IAiSupportService, OpenAiCompatibleSupportService
         client.Timeout = TimeSpan.FromSeconds(
             Math.Max(1, settings.TimeoutSeconds));
     });
+builder.Services.AddHttpClient<IAiSupportService, OpenAiCompatibleSupportService>(
+    (serviceProvider, client) =>
+    {
+        var settings = serviceProvider
+            .GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>()
+            .Value;
+
+        if (Uri.TryCreate(settings.BaseUrl, UriKind.Absolute, out var uri))
+            client.BaseAddress = uri;
+
+        client.Timeout = TimeSpan.FromSeconds(
+            Math.Max(1, settings.TimeoutSeconds));
+    })
+    .RemoveAllLoggers();
 
 builder.Services.Configure<NovaPoshtaOptions>(
     builder.Configuration.GetSection("NovaPoshta"));
